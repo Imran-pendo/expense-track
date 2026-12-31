@@ -211,7 +211,7 @@ export function CategoryManager() {
     );
   }
 
-  function CategoryList({ items }: { items: Category[] }) {
+  function renderCategoryList(items: Category[]) {
     return (
       <div className="flex flex-col">
         {items.map((cat, idx) => (
@@ -261,13 +261,13 @@ export function CategoryManager() {
         <div>
           <h4 className="text-sm font-medium text-muted-foreground mb-2">Expense Categories</h4>
           <div className="rounded-lg border px-4">
-            <CategoryList items={expense} />
+            {renderCategoryList(expense)}
           </div>
         </div>
         <div>
           <h4 className="text-sm font-medium text-muted-foreground mb-2">Income Categories</h4>
           <div className="rounded-lg border px-4">
-            <CategoryList items={income} />
+            {renderCategoryList(income)}
           </div>
         </div>
       </div>

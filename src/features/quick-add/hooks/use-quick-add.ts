@@ -33,6 +33,7 @@ export function useQuickAdd(workspaceId: string, open: boolean): UseQuickAddRetu
   // Lazy-load history on first open; reset the input each time it opens.
   useEffect(() => {
     if (!open) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- existing reset of the palette input each time it opens
     setInput("");
     setOverrideCategory(null);
     if (hasLoaded) return;

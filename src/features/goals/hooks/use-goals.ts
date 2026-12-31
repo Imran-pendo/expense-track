@@ -35,6 +35,7 @@ export function useGoals(workspaceId: string): UseGoalsReturn {
   }, [workspaceId]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- existing load-on-mount pattern; reads from IndexedDB
     reload();
   }, [reload]);
 
