@@ -4,8 +4,9 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "predev": "pendo build create --manifest=.pendo-build/manifest.json --output=src/pendo-build.ts --repository=https://github.com/Imran-pendo/expense-track",
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "pendo build create --manifest=.pendo-build/manifest.json --output=src/pendo-build.ts --repository=https://github.com/Imran-pendo/expense-track && tsc -b && vite build && pendo build register --manifest=.pendo-build/manifest.json --apiKey=f914926e-76d6-4099-8cec-6e07a1e9903f --env=io --endpoint=https://data.pendo.io",
     "lint": "eslint .",
     "preview": "vite preview"
   },
@@ -36,6 +37,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@pendo/web-sdk": "https://registry.npmjs.org/@pendo/web-sdk/-/web-sdk-2.355.1.tgz",
     "@tailwindcss/vite": "^4.3.0",
     "@types/node": "^24.12.3",
     "@types/react": "^19.2.14",

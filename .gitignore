@@ -12,6 +12,10 @@ dist
 dist-ssr
 *.local
 
+# Novus build tracking (generated per build, keep the manifest private)
+.pendo-build/
+src/pendo-build.ts
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
