@@ -24,6 +24,7 @@ import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { createCategory, deleteCategory, updateCategory } from "@/lib/db/repositories/categories.repo";
 import { useAuthContext } from "@/features/auth/hooks/auth-context";
+import { TRACK_EVENTS, trackEvent } from "@/lib/analytics";
 import { useCategories } from "../hooks/use-settings";
 import type { Category, CategoryScope } from "@/types";
 
@@ -158,6 +159,7 @@ export function CategoryManager() {
         isDefault: false,
       };
       await createCategory(cat);
+      trackEvent(TRACK_EVENTS.categoryAdded, { category_scope: cat.scope });
       await reload();
       setShowForm(false);
       toast.success("Category added");
@@ -170,6 +172,13 @@ export function CategoryManager() {
     if (!editingCat) return;
     try {
       await updateCategory({ ...editingCat, ...values });
+      trackEvent(TRACK_EVENTS.categoryUpdated, {
+        category_scope: values.scope,
+        is_default_category: editingCat.isDefault,
+        name_changed: values.name !== editingCat.name,
+        scope_changed: values.scope !== editingCat.scope,
+        color_changed: values.color !== editingCat.color,
+      });
       await reload();
       setEditingCat(null);
       toast.success("Category updated");
@@ -182,6 +191,7 @@ export function CategoryManager() {
     if (!deletingCat) return;
     try {
       await deleteCategory(deletingCat.id);
+      trackEvent(TRACK_EVENTS.categoryDeleted, { category_scope: deletingCat.scope });
       await reload();
       setDeletingCat(null);
       toast.success("Category deleted");
@@ -201,7 +211,7 @@ export function CategoryManager() {
     );
   }
 
-  function CategoryList({ items }: { items: Category[] }) {
+  function renderCategoryList(items: Category[]) {
     return (
       <div className="flex flex-col">
         {items.map((cat, idx) => (
@@ -251,13 +261,13 @@ export function CategoryManager() {
         <div>
           <h4 className="text-sm font-medium text-muted-foreground mb-2">Expense Categories</h4>
           <div className="rounded-lg border px-4">
-            <CategoryList items={expense} />
+            {renderCategoryList(expense)}
           </div>
         </div>
         <div>
           <h4 className="text-sm font-medium text-muted-foreground mb-2">Income Categories</h4>
           <div className="rounded-lg border px-4">
-            <CategoryList items={income} />
+            {renderCategoryList(income)}
           </div>
         </div>
       </div>

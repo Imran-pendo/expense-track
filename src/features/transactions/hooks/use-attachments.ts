@@ -5,6 +5,7 @@ import {
   deleteAttachment,
   getAttachmentsByTransactionId,
 } from "@/lib/db/repositories/attachments.repo";
+import { TRACK_EVENTS, trackEvent } from "@/lib/analytics";
 import type { Attachment } from "@/types";
 
 export const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB per file
@@ -44,6 +45,16 @@ function validateFile(file: File, currentCount: number): string | null {
   return null;
 }
 
+// A receipt file was stored against a transaction.
+function trackReceiptAttached(file: File, attachedTo: "existing_transaction" | "new_transaction"): void {
+  trackEvent(TRACK_EVENTS.receiptAttached, {
+    file_type: file.type === "application/pdf" ? "pdf" : "image",
+    mime_type: file.type,
+    file_size_kb: Math.round(file.size / 1024),
+    attached_to: attachedTo,
+  });
+}
+
 export function useAttachments(workspaceId: string, transactionId: string | null): UseAttachmentsReturn {
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [stagedFiles, setStagedFiles] = useState<StagedFile[]>([]);
@@ -57,6 +68,7 @@ export function useAttachments(workspaceId: string, transactionId: string | null
   }, [transactionId]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- existing load-on-mount pattern; reads from IndexedDB
     reload();
   }, [reload]);
 
@@ -83,6 +95,7 @@ export function useAttachments(workspaceId: string, transactionId: string | null
             blob: file,
             createdAt: new Date().toISOString(),
           });
+          trackReceiptAttached(file, "existing_transaction");
         } else {
           setStagedFiles((prev) => [...prev, { id: crypto.randomUUID(), file }]);
         }
@@ -117,6 +130,7 @@ export function useAttachments(workspaceId: string, transactionId: string | null
           blob: staged.file,
           createdAt: new Date().toISOString(),
         });
+        trackReceiptAttached(staged.file, "new_transaction");
       }
       setStagedFiles([]);
     },
