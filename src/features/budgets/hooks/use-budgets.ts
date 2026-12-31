@@ -3,6 +3,7 @@ import { deleteBudget, getBudgetsByWorkspaceId, upsertBudget } from "@/lib/db/re
 import { getCategoriesByWorkspaceId } from "@/lib/db/repositories/categories.repo";
 import { getTransactionsByWorkspaceId } from "@/lib/db/repositories/transactions.repo";
 import { useDataChanged } from "@/shared/lib/data-events";
+import { TRACK_EVENTS, trackEvent } from "@/lib/analytics";
 import { sumCategoryMonthSpend, WARNING_THRESHOLD, OVER_THRESHOLD } from "../lib/budget-alerts";
 import type { Budget, Category } from "@/types";
 
@@ -73,6 +74,7 @@ export function useBudgets(workspaceId: string): UseBudgetsReturn {
   const saveBudget = useCallback(
     async (categoryId: string, monthlyLimit: number) => {
       const now = new Date().toISOString();
+      const isNewBudget = !budgets.some((b) => b.categoryId === categoryId);
       await upsertBudget({
         id: crypto.randomUUID(),
         workspaceId,
@@ -81,17 +83,25 @@ export function useBudgets(workspaceId: string): UseBudgetsReturn {
         createdAt: now,
         updatedAt: now,
       });
+      trackEvent(TRACK_EVENTS.budgetSet, {
+        is_new_budget: isNewBudget,
+        is_default_category: categories.find((c) => c.id === categoryId)?.isDefault ?? false,
+      });
       await reload();
     },
-    [workspaceId, reload]
+    [workspaceId, budgets, categories, reload]
   );
 
   const removeBudget = useCallback(
     async (id: string) => {
+      const removed = budgets.find((b) => b.id === id);
       await deleteBudget(id);
+      trackEvent(TRACK_EVENTS.budgetCleared, {
+        is_default_category: categories.find((c) => c.id === removed?.categoryId)?.isDefault ?? false,
+      });
       await reload();
     },
-    [reload]
+    [budgets, categories, reload]
   );
 
   const expenseCategories = categories.filter((c) => c.scope === "expense" || c.scope === "both");

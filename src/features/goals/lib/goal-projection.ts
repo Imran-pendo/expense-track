@@ -1,4 +1,5 @@
-import { addWeeks, differenceInCalendarWeeks, isBefore } from "date-fns";
+import { addWeeks, differenceInCalendarWeeks, endOfDay, isBefore } from "date-fns";
+import { TRACK_EVENTS, trackEvent } from "@/lib/analytics";
 import type { Goal } from "@/types";
 
 export interface GoalProjection {
@@ -37,4 +38,20 @@ export function projectGoal(goal: Goal, now: Date = new Date()): GoalProjection 
     : undefined;
 
   return { ...base, projectedDate, onTrack };
+}
+
+// Module-level so a goal is reported as reached at most once per browser session,
+// even if the goals page remounts.
+const reachedGoalIds = new Set<string>();
+
+/** Sends "Goal reached" when a contribution moves a goal from below its target to at or past it. */
+export function trackGoalReached(before: Goal, after: Goal, now: Date = new Date()): void {
+  if (reachedGoalIds.has(after.id)) return;
+  if (projectGoal(before, now).isComplete || !projectGoal(after, now).isComplete) return;
+  reachedGoalIds.add(after.id);
+  trackEvent(TRACK_EVENTS.goalReached, {
+    contribution_count: after.contributions.length,
+    has_deadline: !!after.deadline,
+    reached_by_deadline: after.deadline ? !isBefore(endOfDay(new Date(after.deadline)), now) : false,
+  });
 }

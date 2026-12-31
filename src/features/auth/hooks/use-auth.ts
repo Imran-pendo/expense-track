@@ -4,6 +4,7 @@ import { getDB } from "@/lib/db/client";
 import { createUser, getUserByUsername } from "@/lib/db/repositories/users.repo";
 import { getWorkspacesByUserId } from "@/lib/db/repositories/workspaces.repo";
 import { clearSession, getSession, saveSession } from "@/lib/session";
+import { TRACK_EVENTS, trackEvent } from "@/lib/analytics";
 import type { Session, User, Workspace } from "@/types";
 
 interface AuthState {
@@ -102,6 +103,8 @@ export function useAuth(): AuthState & AuthActions {
     setUser(newUser);
     const session: Session = { userId: newUser.id, workspaceId: "" };
     saveSession(session);
+    // New account stored and session started.
+    trackEvent(TRACK_EVENTS.accountCreated);
   }, []);
 
   const signIn = useCallback(async (username: string, password: string) => {
@@ -121,6 +124,11 @@ export function useAuth(): AuthState & AuthActions {
       workspaceId: activeWorkspace?.id ?? "",
     };
     saveSession(session);
+    // Credentials matched and the session was saved.
+    trackEvent(TRACK_EVENTS.signedIn, {
+      has_workspace: !!activeWorkspace,
+      workspace_count: workspaces.length,
+    });
   }, []);
 
   const signOut = useCallback(() => {

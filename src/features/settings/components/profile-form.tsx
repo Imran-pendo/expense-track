@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import Avatar from "boring-avatars";
 import { updateUser } from "@/lib/db/repositories/users.repo";
 import { useAuthContext } from "@/features/auth/hooks/auth-context";
+import { TRACK_EVENTS, trackEvent } from "@/lib/analytics";
 
 const profileSchema = z.object({
   displayName: z.string().min(1, "Display name is required").max(50),
@@ -39,6 +40,7 @@ export function ProfileForm() {
         .slice(0, 2);
 
       await updateUser({ ...user, displayName: values.displayName, avatarInitials: initials });
+      trackEvent(TRACK_EVENTS.profileUpdated, { initials_changed: initials !== user.avatarInitials });
       await refreshUser();
       toast.success("Profile updated");
     } catch {
