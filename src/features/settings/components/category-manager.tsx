@@ -97,7 +97,7 @@ function CategoryFormDialog({ open, defaultValues, onSubmit, onCancel }: Categor
             <Label htmlFor="cat-color">Color</Label>
             <div className="flex flex-wrap gap-2">
               {PRESET_COLORS.map((c) => (
-                <button
+                <button data-novus-id="settings-pick-preset-category-color"
                   key={c}
                   type="button"
                   onClick={() => setValue("color", c)}
@@ -118,7 +118,7 @@ function CategoryFormDialog({ open, defaultValues, onSubmit, onCancel }: Categor
                 onChange={(e) => setValue("color", e.target.value)}
                 className="size-8 cursor-pointer rounded border"
               />
-              <Input
+              <Input data-novus-id="settings-enter-category-hex-color"
                 value={selectedColor}
                 onChange={(e) => setValue("color", e.target.value)}
                 placeholder="#000000"
@@ -215,11 +215,11 @@ export function CategoryManager() {
                 )}
               </div>
               <div className="flex items-center gap-1">
-                <Button variant="ghost" size="icon" className="size-7" onClick={() => setEditingCat(cat)}>
+                <Button data-novus-id="settings-edit-category" variant="ghost" size="icon" className="size-7" onClick={() => setEditingCat(cat)}>
                   <Pencil className="size-3.5" />
                   <span className="sr-only">Edit</span>
                 </Button>
-                <Button
+                <Button data-novus-id="settings-delete-category"
                   variant="ghost"
                   size="icon"
                   className="size-7 text-destructive hover:text-destructive"
@@ -241,7 +241,7 @@ export function CategoryManager() {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex justify-end">
-        <Button size="sm" onClick={() => setShowForm(true)}>
+        <Button data-novus-id="settings-open-add-category-dialog" size="sm" onClick={() => setShowForm(true)}>
           <Plus data-icon="inline-start" />
           Add Category
         </Button>
