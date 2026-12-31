@@ -86,7 +86,7 @@ export function GoalFormDialog({ open, defaultValues, onSubmit, onCancel }: Goal
             <Label>Color</Label>
             <div className="flex flex-wrap gap-2">
               {PRESET_COLORS.map((c) => (
-                <button
+                <button data-novus-id="goals-pick-goal-color"
                   key={c}
                   type="button"
                   onClick={() => setValue("color", c)}
