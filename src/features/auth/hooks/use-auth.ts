@@ -56,8 +56,25 @@ export function useAuth(): AuthState & AuthActions {
   }, []);
 
   useEffect(() => {
+    // Restores the persisted session once on mount.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadSession();
   }, [loadSession]);
+
+  // Register the signed-in user with Novus whenever the user is restored from
+  // the session, signs in, signs up, or updates their profile.
+  useEffect(() => {
+    if (!user) return;
+    pendo.identify({
+      visitor: {
+        id: user.id,
+        full_name: user.displayName,
+        username: user.username,
+        avatarInitials: user.avatarInitials,
+        createdAt: user.createdAt,
+      },
+    });
+  }, [user]);
 
   const signUp = useCallback(async (username: string, displayName: string, password: string) => {
     const existing = await getUserByUsername(username);
@@ -108,6 +125,7 @@ export function useAuth(): AuthState & AuthActions {
 
   const signOut = useCallback(() => {
     clearSession();
+    pendo.clearSession?.();
     setUser(null);
     setWorkspace(null);
   }, []);
